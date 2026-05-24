@@ -1,0 +1,30 @@
+# docker-compose.yml
+version: "3.8"
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    environment:
+      - USE_REDIS=false
+      - REDIS_URL=redis://redis:6379/0
+      - MODEL_PATH=muscle_growth_model.pkl
+      - FEATURES_PATH=feature_names.json
+      - WEBSOCKET_TICK=0.5
+      - LOG_LEVEL=INFO
+      - CORS_ALLOW_ORIGINS=*
+      - MAX_WS_CONNS=200
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    # Optional: mount local model files during development instead of baking into image
+    # volumes:
+    #   - ./muscle_growth_model.pkl:/app/muscle_growth_model.pkl
+    #   - ./feature_names.json:/app/feature_names.json
+
